@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Hostel Attendance System</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060b14;
+  --surface: #0d1624;
+  --surface2: #111e33;
+  --border: #1e3a5f;
+  --accent: #2563eb;
+  --accent2: #3b82f6;
+  --green: #10b981;
+  --red: #ef4444;
+  --yellow: #f59e0b;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --dim: #334155;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);font-family:'Sora',sans-serif;color:var(--text);min-height:100vh;overflow-x:hidden;}
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;} ::-webkit-scrollbar-track{background:var(--bg);} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+/* PAGES */
+.page{display:none;min-height:100vh;}
+.page.active{display:block;}
+/* LOGIN PAGE */
+#loginPage{background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;position:relative;overflow:hidden;}
+.bg-orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.15;pointer-events:none;}
+.orb1{width:400px;height:400px;background:#2563eb;top:-100px;right:-100px;}
+.orb2{width:300px;height:300px;background:#10b981;bottom:-80px;left:-80px;}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px 28px;width:100%;max-width:400px;position:relative;z-index:1;box-shadow:0 25px 60px rgba(0,0,0,0.5);}
+.login-logo{text-align:center;margin-bottom:28px;}
+.login-logo .icon{width:60px;height:60px;background:linear-gradient(135deg,#1d4ed8,#2563eb);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px;}
+.login-logo h1{font-size:22px;font-weight:800;color:#f1f5f9;letter-spacing:-0.5px;}
+.login-logo p{font-size:13px;color:var(--muted);margin-top:4px;}
+.role-tabs{display:flex;background:var(--surface2);border-radius:12px;padding:4px;margin-bottom:24px;gap:4px;}
+.role-tab{flex:1;padding:8px 4px;border:none;background:transparent;color:var(--muted);border-radius:9px;font-family:'Sora',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.role-tab.active{background:var(--accent);color:#fff;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;}
+.field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'Sora',sans-serif;font-size:14px;outline:none;transition:border 0.2s;}
+.field input:focus{border-color:var(--accent2);}
+.btn-login{width:100%;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border:none;border-radius:10px;padding:13px;font-family:'Sora',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.2s;margin-top:4px;}
+.btn-login:hover{transform:translateY(-1px);box-shadow:0 8px 25px rgba(37,99,235,0.4);}
+.login-hint{background:var(--surface2);border-radius:10px;padding:12px;margin-top:16px;font-size:11px;color:var(--muted);line-height:1.8;}
+.login-hint span{color:var(--accent2);font-family:'JetBrains Mono',monospace;}
+/* APP SHELL */
+#appShell{display:none;flex-direction:column;min-height:100vh;}
+#appShell.active{display:flex;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
+.topbar-logo{width:34px;height:34px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.topbar-info{flex:1;}
+.topbar-title{font-size:15px;font-weight:700;color:#f1f5f9;}
+.topbar-role{font-size:11px;color:var(--muted);}
+.role-badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.badge-admin{background:#7c3aed22;color:#a78bfa;}
+.badge-staff{background:#059669221;color:#34d399;background:#06966922;}
+.badge-student{background:#d9770622;color:#fb923c;}
+.btn-logout{background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:6px 12px;border-radius:8px;font-family:'Sora',sans-serif;font-size:12px;font-weight:600;cursor:pointer;}
+.bottom-nav{background:var(--surface);border-top:1px solid var(--border);display:flex;position:sticky;bottom:0;}
+.bnav-btn{flex:1;padding:10px 4px;border:none;background:transparent;color:var(--muted);font-family:'Sora',sans-serif;font-size:10px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all 0.2s;}
+.bnav-btn .ico{font-size:18px;}
+.bnav-btn.active{color:var(--accent2);}
+.main-content{flex:1;padding:16px;max-width:680px;margin:0 auto;width:100%;}
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;}
+.card-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;}
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.stat-num{font-size:28px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+.stat-label{font-size:11px;color:var(--muted);margin-top:2px;}
+/* STUDENT ROW */
+.student-row{background:var(--surface2);border-radius:12px;padding:12px 14px;margin-bottom:8px;border:1px solid transparent;transition:border 0.2s;}
+.student-row.present{border-color:#10b98133;}
+.student-row.absent{border-color:#ef444433;}
+.student-row.leave{border-color:#f59e0b33;}
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;}
+.status-pills{display:flex;gap:6px;margin-top:10px;}
+.pill{flex:1;padding:7px 4px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid;transition:all 0.15s;font-family:'Sora',sans-serif;}
+.pill-p{border-color:#10b98144;color:#10b981;background:transparent;}
+.pill-p.sel{background:#10b981;color:#fff;border-color:#10b981;}
+.pill-a{border-color:#ef444444;color:#ef4444;background:transparent;}
+.pill-a.sel{background:#ef4444;color:#fff;border-color:#ef4444;}
+.pill-l{border-color:#f59e0b44;color:#f59e0b;background:transparent;}
+.pill-l.sel{background:#f59e0b;color:#fff;border-color:#f59e0b;}
+/* PROGRESS */
+.prog-bar{height:6px;background:var(--dim);border-radius:3px;overflow:hidden;margin-top:6px;}
+.prog-fill{height:100%;border-radius:3px;transition:width 0.5s;}
+/* ATTENDANCE TABLE */
+.att-table{width:100%;border-collapse:collapse;font-size:13px;}
+.att-table th{padding:8px 10px;text-align:left;color:var(--muted);font-size:11px;font-weight:600;border-bottom:1px solid var(--border);}
+.att-table td{padding:10px 10px;border-bottom:1px solid var(--surface2);}
+.chip{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block;}
+.chip-p{background:#10b98122;color:#10b981;}
+.chip-a{background:#ef444422;color:#ef4444;}
+.chip-l{background:#f59e0b22;color:#f59e0b;}
+.chip-u{background:#33415522;color:#64748b;}
+/* INPUTS */
+.inp{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'Sora',sans-serif;font-size:14px;outline:none;transition:border 0.2s;}
+.inp:focus{border-color:var(--accent2);}
+.inp-label{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;display:block;}
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-family:'Sora',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.btn-danger{background:#ef444422;color:#ef4444;border:1px solid #ef444444;border-radius:8px;padding:6px 12px;font-family:'Sora',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:8px;}
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid var(--border);color:#f1f5f9;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;display:none;box-shadow:0 8px 30px rgba(0,0,0,0.4);white-space:nowrap;}
+/* SECTION HEADER */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.sec-hdr h2{font-size:16px;font-weight:700;color:#f1f5f9;}
+/* FILTER ROW */
+.filter-row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.filt-btn{padding:5px 12px;border-radius:20px;border:none;font-family:'Sora',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+/* DATE INPUT */
+input[type=date]{color-scheme:dark;}
+/* EMPTY STATE */
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty .ico{font-size:40px;margin-bottom:10px;}
+/* ATTENDANCE % BAR */
+.pct-row{display:flex;align-items:center;gap:8px;margin-top:6px;}
+.pct-label{font-size:11px;color:var(--muted);width:28px;text-align:right;flex-shrink:0;}
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;display:none;align-items:flex-end;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:24px 20px;width:100%;max-width:480px;max-height:80vh;overflow-y:auto;}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:16px;color:#f1f5f9;}
+.form-row{margin-bottom:12px;}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.card{animation:slideUp 0.3s ease;}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div id="loginPage" class="page active">
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="icon">🏠</div>
+      <h1>Hostel Attendance</h1>
+      <p>Management System</p>
+    </div>
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="selectRole('admin')">👑 Admin</button>
+      <button class="role-tab" onclick="selectRole('staff')">👨‍💼 Staff</button>
+      <button class="role-tab" onclick="selectRole('student')">🎓 Student</button>
+    </div>
+    <div class="field">
+      <label>Username / ID</label>
+      <input type="text" id="loginUser" placeholder="Enter username">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter password">
+    </div>
+    <button class="btn-login" onclick="doLogin()">Login →</button>
+    <div class="login-hint">
+      <b style="color:#94a3b8">Demo Credentials:</b><br>
+      Admin: <span>admin</span> / <span>admin123</span><br>
+      Staff: <span>staff1</span> / <span>staff123</span><br>
+      Student: <span>STU001</span> / <span>stu123</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP SHELL ===== -->
+<div id="appShell" class="page">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-logo">🏠</div>
+    <div class="topbar-info">
+      <div class="topbar-title" id="topbarTitle">Hostel Attendance</div>
+      <div class="topbar-role" id="topbarRole">Loading...</div>
+    </div>
+    <span class="role-badge" id="roleBadge"></span>
+    <button class="btn-logout" onclick="doLogout()">Logout</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content" id="mainContent"></div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav" id="bottomNav"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modalBg" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <div class="modal-title" id="modalTitle"></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA STORE
+// ============================================================
+var DB = {
+  users: [
+    {id:'admin', pass:'admin123', role:'admin', name:'Admin User'},
+    {id:'staff1', pass:'staff123', role:'staff', name:'Rajesh Sir'},
+    {id:'staff2', pass:'staff123', role:'staff', name:'Meena Ma\'am'},
+    {id:'STU001', pass:'stu123', role:'student', name:'Rahul Sharma', room:'101', bed:'A'},
+    {id:'STU002', pass:'stu123', role:'student', name:'Priya Patel', room:'102', bed:'B'},
+    {id:'STU003', pass:'stu123', role:'student', name:'Amit Kumar', room:'103', bed:'A'},
+    {id:'STU004', pass:'stu123', role:'student', name:'Sneha Desai', room:'104', bed:'C'},
+    {id:'STU005', pass:'stu123', role:'student', name:'Rohan Mehta', room:'105', bed:'B'},
+  ],
+  attendance: {}
+};
+
+function loadDB(){
+  var s = localStorage.getItem('hostelDB');
+  if(s){ try{ DB = JSON.parse(s); }catch(e){} }
+}
+function saveDB(){
+  localStorage.setItem('hostelDB', JSON.stringify(DB));
+}
+loadDB();
+
+// ============================================================
+// SESSION
+// ============================================================
+var currentUser = null;
+var currentRole = 'admin';
+var currentTab = '';
+
+function selectRole(r){
+  currentRole = r;
+  document.querySelectorAll('.role-tab').forEach(function(b,i){
+    b.classList.toggle('active', ['admin','staff','student'][i]===r);
+  });
+}
+
+function doLogin(){
+  var u = document.getElementById('loginUser').value.trim();
+  var p = document.getElementById('loginPass').value.trim();
+  var user = DB.users.find(function(x){ return x.id===u && x.pass===p && x.role===currentRole; });
+  if(!user){ showToast('❌ Wrong username or password!'); return; }
+  currentUser = user;
+  document.getElementById('loginPage').classList.remove('active');
+  document.getElementById('appShell').classList.add('active');
+  document.getElementById('topbarTitle').textContent = user.name;
+  document.getElementById('topbarRole').textContent = user.role==='student' ? 'Room '+user.room+' · Bed '+user.bed : 'Hostel Staff';
+  var badge = document.getElementById('roleBadge');
+  badge.textContent = user.role.charAt(0).toUpperCase()+user.role.slice(1);
+  badge.className = 'role-badge badge-'+user.role;
+  buildNav();
+}
+
+function doLogout(){
+  currentUser = null;
+  document.getElementById('appShell').classList.remove('active');
+  document.getElementById('loginPage').classList.add('active');
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+}
+
+// ============================================================
+// NAV
+// ============================================================
+var navConfigs = {
+  admin: [
+    {id:'dashboard', ico:'📊', label:'Dashboard'},
+    {id:'attendance', ico:'📋', label:'Attendance'},
+    {id:'students', ico:'👥', label:'Students'},
+    {id:'history', ico:'📅', label:'History'},
+    {id:'settings', ico:'⚙️', label:'Settings'},
+  ],
+  staff: [
+    {id:'dashboard', ico:'📊', label:'Dashboard'},
+    {id:'attendance', ico:'📋', label:'Attendance'},
+    {id:'history', ico:'📅', label:'History'},
+  ],
+  student: [
+    {id:'myattendance', ico:'📋', label:'My Attendance'},
+    {id:'myprogress', ico:'📈', label:'Progress'},
+  ]
+};
+
+function buildNav(){
+  var items = navConfigs[currentUser.role];
+  var html = items.map(function(n){
+    return '<button class="bnav-btn" id="bnav-'+n.id+'" onclick="switchTab(\''+n.id+'\')"><span class="ico">'+n.ico+'</span>'+n.label+'</button>';
+  }).join('');
+  document.getElementById('bottomNav').innerHTML = html;
+  switchTab(items[0].id);
+}
+
+function switchTab(tab){
+  currentTab = tab;
+  document.querySelectorAll('.bnav-btn').forEach(function(b){ b.classList.remove('active'); });
+  var btn = document.getElementById('bnav-'+tab);
+  if(btn) btn.classList.add('active');
+  renderTab(tab);
+}
+
+// ============================================================
+// TAB ROUTER
+// ============================================================
+function renderTab(tab){
+  var mc = document.getElementById('mainContent');
+  if(tab==='dashboard') mc.innerHTML = renderDashboard();
+  else if(tab==='attendance') mc.innerHTML = renderAttendance();
+  else if(tab==='students') mc.innerHTML = renderStudents();
+  else if(tab==='history') mc.innerHTML = renderHistory();
+  else if(tab==='settings') mc.innerHTML = renderSettings();
+  else if(tab==='myattendance') mc.innerHTML = renderMyAttendance();
+  else if(tab==='myprogress') mc.innerHTML = renderMyProgress();
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function today(){ return new Date().toISOString().split('T')[0]; }
+function students(){ return DB.users.filter(function(u){ return u.role==='student'; }); }
+function getAtt(date){ return DB.attendance[date] || {}; }
+
+function getStats(date){
+  var day = getAtt(date), studs = students();
+  var p=0,a=0,l=0;
+  studs.forEach(function(s){
+    if(day[s.id]==='Present') p++;
+    else if(day[s.id]==='Absent') a++;
+    else if(day[s.id]==='Leave') l++;
+  });
+  return {present:p,absent:a,leave:l,unmarked:studs.length-p-a-l,total:studs.length};
+}
+
+function pct(n,t){ return t?Math.round(n/t*100):0; }
+
+function chipHtml(status){
+  if(status==='Present') return '<span class="chip chip-p">Present</span>';
+  if(status==='Absent') return '<span class="chip chip-a">Absent</span>';
+  if(status==='Leave') return '<span class="chip chip-l">Leave</span>';
+  return '<span class="chip chip-u">—</span>';
+}
+
+function barColor(p){ return p>=75?'#10b981':p>=50?'#f59e0b':'#ef4444'; }
+
+function showToast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.style.display='block';
+  setTimeout(function(){ t.style.display='none'; }, 2500);
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard(){
+  var d = today();
+  var s = getStats(d);
+  var studs = students();
+  var totalDays = Object.keys(DB.attendance).length;
+  var html = '';
+
+  if(currentUser.role==='admin'){
+    html += '<div style="margin-bottom:16px"><div style="font-size:22px;font-weight:800;color:#f1f5f9">Good day! 👋</div><div style="font-size:13px;color:var(--muted);margin-top:2px">'+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})+'</div></div>';
+    html += '<div class="stat-grid">';
+    html += statCard(studs.length,'Total Students','👥','#3b82f6');
+    html += statCard(s.present,"Today's Present",'✅','#10b981');
+    html += statCard(s.absent,"Today's Absent",'❌','#ef4444');
+    html += statCard(totalDays,'Days Recorded','📅','#f59e0b');
+    html += '</div>';
+    html += '<div class="card"><div class="card-title">Today\'s Overview — '+d+'</div>';
+    html += '<div style="margin-bottom:8px;display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--muted)">Attendance Rate</span><span style="font-weight:700;color:#10b981">'+pct(s.present,s.total)+'%</span></div>';
+    html += '<div class="prog-bar"><div class="prog-fill" style="width:'+pct(s.present,s.total)+'%;background:#10b981"></div></div>';
+    html += '<div style="display:flex;gap:12px;margin-top:12px;font-size:12px;">';
+    [{l:'Present',c:s.present,col:'#10b981'},{l:'Absent',c:s.absent,col:'#ef4444'},{l:'Leave',c:s.leave,col:'#f59e0b'},{l:'Pending',c:s.unmarked,col:'#64748b'}].forEach(function(x){
+      html += '<div style="flex:1;text-align:center;background:'+x.col+'11;border-radius:8px;padding:8px 4px;border:1px solid '+x.col+'33"><div style="font-size:18px;font-weight:800;color:'+x.col+'">'+x.c+'</div><div style="color:var(--muted)">'+x.l+'</div></div>';
+    });
+    html += '</div></div>';
+    // Recent dates
+    var dates = Object.keys(DB.attendance).sort().reverse().slice(0,5);
+    if(dates.length){
+      html += '<div class="card"><div class="card-title">Recent Records</div>';
+      dates.forEach(function(dt){
+        var st = getStats(dt);
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--surface2)"><span style="font-size:13px;color:#f1f5f9">'+new Date(dt+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})+'</span><div style="display:flex;gap:8px;font-size:12px"><span style="color:#10b981">✓'+st.present+'</span><span style="color:#ef4444">✗'+st.absent+'</span><span style="color:#f59e0b">~'+st.leave+'</span></div><span style="font-size:12px;font-weight:700;color:#10b981">'+pct(st.present,st.total)+'%</span></div>';
+      });
+      html += '</div>';
+    }
+  } else if(currentUser.role==='staff'){
+    html += '<div style="margin-bottom:16px"><div style="font-size:22px;font-weight:800;color:#f1f5f9">Hello, '+currentUser.name+' 👋</div><div style="font-size:13px;color:var(--muted);margin-top:2px">'+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})+'</div></div>';
+    html += '<div class="stat-grid">';
+    html += statCard(studs.length,'Total Students','👥','#3b82f6');
+    html += statCard(s.present,"Present Today",'✅','#10b981');
+    html += statCard(s.absent,"Absent Today",'❌','#ef4444');
+    html += statCard(s.unmarked,'Pending','⏳','#f59e0b');
+    html += '</div>';
+    html += '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:700;color:#f1f5f9">Mark Today\'s Attendance</div><div style="font-size:12px;color:var(--muted);margin-top:2px">'+d+'</div></div><button class="btn-primary btn-sm" onclick="switchTab(\'attendance\')">Mark Now →</button></div></div>';
+  }
+  return html;
+}
+
+function statCard(num,label,ico,color){
+  return '<div class="stat-card" style="border-color:'+color+'33"><div style="display:flex;justify-content:space-between;align-items:start"><div class="stat-num" style="color:'+color+'">'+num+'</div><span style="font-size:20px">'+ico+'</span></div><div class="stat-label">'+label+'</div></div>';
+}
+
+// ============================================================
+// ATTENDANCE (Staff + Admin)
+// ============================================================
+var attDate = today();
+var attFilter = 'All';
+
+function renderAttendance(){
+  var studs = students();
+  var s = getStats(attDate);
+  var filtered = studs.filter(function(st){
+    if(attFilter==='All') return true;
+    return (getAtt(attDate)[st.id]||'Pending')===attFilter;
+  });
+
+  var html = '<div class="sec-hdr"><h2>📋 Mark Attendance</h2></div>';
+  // Date picker
+  html += '<div class="card" style="padding:12px 14px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">📅</span><div style="flex:1"><div style="font-size:11px;color:var(--muted);margin-bottom:2px">SELECT DATE</div><input type="date" id="attDateInp" value="'+attDate+'" onchange="changeAttDate(this.value)" style="background:transparent;border:none;color:#f1f5f9;font-size:15px;font-weight:700;outline:none;width:100%"></div></div></div>';
+  // Stats mini
+  html += '<div style="display:flex;gap:8px;margin-bottom:12px">';
+  [{l:'P',c:s.present,col:'#10b981'},{l:'A',c:s.absent,col:'#ef4444'},{l:'L',c:s.leave,col:'#f59e0b'},{l:'?',c:s.unmarked,col:'#64748b'}].forEach(function(x){
+    html += '<div style="flex:1;background:'+x.col+'11;border-radius:10px;padding:8px 4px;text-align:center;border:1px solid '+x.col+'33"><div style="font-size:18px;font-weight:800;color:'+x.col+'">'+x.c+'</div><div style="font-size:10px;color:var(--muted)">'+x.l+'</div></div>';
+  });
+  html += '</div>';
+  // Mark all
+  html += '<div style="display:flex;gap:8px;margin-bottom:12px">';
+  [['Present','#10b981'],['Absent','#ef4444'],['Leave','#f59e0b']].forEach(function(x){
+    html += '<button onclick="markAll(\''+x[0]+'\')" style="flex:1;padding:8px 4px;border:1px solid '+x[1]+'44;background:'+x[1]+'11;color:'+x[1]+';border-radius:8px;font-family:\'Sora\',sans-serif;font-size:11px;font-weight:700;cursor:pointer">All '+x[0]+'</button>';
+  });
+  html += '</div>';
+  // Filter
+  html += '<div class="filter-row">';
+  ['All','Present','Absent','Leave','Pending'].forEach(function(f){
+    var active = attFilter===f;
+    html += '<button class="filt-btn" onclick="setAttFilter(\''+f+'\')" style="background:'+(active?'var(--accent)':'var(--surface2)')+';color:'+(active?'#fff':'var(--muted)')+'">'+f+'</button>';
+  });
+  html += '</div>';
+  // Students
+  filtered.forEach(function(st){
+    var status = getAtt(attDate)[st.id] || null;
+    var rowClass = status ? status.toLowerCase() : '';
+    html += '<div class="student-row '+rowClass+'">';
+    html += '<div style="display:flex;align-items:center;gap:10px">';
+    html += '<div class="avatar" style="background:'+(status?({'Present':'#10b98122','Absent':'#ef444422','Leave':'#f59e0b22'}[status]||'var(--dim)'):'var(--dim)')+';color:'+(status?({'Present':'#10b981','Absent':'#ef4444','Leave':'#f59e0b'}[status]||'var(--muted)'):'var(--muted)')+'">'+st.name[0]+'</div>';
+    html += '<div style="flex:1"><div style="font-weight:600;font-size:14px;color:#f1f5f9">'+st.name+'</div><div style="font-size:11px;color:var(--muted)">'+st.id+' · Room '+st.room+'</div></div>';
+    if(status) html += '<span class="chip chip-'+status[0].toLowerCase()+'">'+status+'</span>';
+    html += '</div>';
+    html += '<div class="status-pills">';
+    html += '<button class="pill pill-p'+(status==='Present'?' sel':'')+'" onclick="markOne(\''+st.id+'\',\'Present\')">✓ Present</button>';
+    html += '<button class="pill pill-a'+(status==='Absent'?' sel':'')+'" onclick="markOne(\''+st.id+'\',\'Absent\')">✗ Absent</button>';
+    html += '<button class="pill pill-l'+(status==='Leave'?' sel':'')+'" onclick="markOne(\''+st.id+'\',\'Leave\')">~ Leave</button>';
+    html += '</div></div>';
+  });
+  if(filtered.length===0) html += '<div class="empty"><div class="ico">🔍</div>Koi student nahi mila</div>';
+  return html;
+}
+
+function changeAttDate(v){ attDate=v; switchTab('attendance'); }
+function setAttFilter(f){ attFilter=f; switchTab('attendance'); }
+
+function markOne(sid, status){
+  if(!DB.attendance[attDate]) DB.attendance[attDate]={};
+  DB.attendance[attDate][sid] = status;
+  saveDB();
+  showToast('✅ Marked '+status);
+  switchTab('attendance');
+}
+
+function markAll(status){
+  if(!DB.attendance[attDate]) DB.attendance[attDate]={};
+  students().forEach(function(s){ DB.attendance[attDate][s.id]=status; });
+  saveDB();
+  showToast('✅ All marked '+status);
+  switchTab('attendance');
+}
+
+// ============================================================
+// STUDENTS (Admin only)
+// ============================================================
+function renderStudents(){
+  var studs = students();
+  var staffList = DB.users.filter(function(u){ return u.role==='staff'; });
+  var html = '<div class="sec-hdr"><h2>👥 Students ('+studs.length+')</h2><button class="btn-primary btn-sm" onclick="openAddStudent()">+ Add</button></div>';
+
+  studs.forEach(function(st){
+    var totalDays = Object.keys(DB.attendance).length;
+    var pDays = Object.values(DB.attendance).filter(function(d){ return d[st.id]==='Present'; }).length;
+    var p = pct(pDays, totalDays);
+    var bc = barColor(p);
+    html += '<div class="card" style="padding:14px">';
+    html += '<div style="display:flex;align-items:center;gap:12px">';
+    html += '<div class="avatar" style="width:44px;height:44px;font-size:17px;background:#3b82f622;color:#3b82f6">'+st.name[0]+'</div>';
+    html += '<div style="flex:1"><div style="font-weight:700;font-size:14px;color:#f1f5f9">'+st.name+'</div>';
+    html += '<div style="font-size:11px;color:var(--muted)">'+st.id+' · Room '+st.room+' · Bed '+(st.bed||'-')+'</div>';
+    if(totalDays>0){
+      html += '<div class="pct-row"><div class="prog-bar" style="flex:1"><div class="prog-fill" style="width:'+p+'%;background:'+bc+'"></div></div><span class="pct-label" style="color:'+bc+'">'+p+'%</span></div>';
+    }
+    html += '</div>';
+    html += '<button class="btn-danger" onclick="removeStudent(\''+st.id+'\')">✕</button>';
+    html += '</div></div>';
+  });
+
+  html += '<div class="sec-hdr" style="margin-top:20px"><h2>👨‍💼 Staff ('+staffList.length+')</h2><button class="btn-primary btn-sm" onclick="openAddStaff()">+ Add</button></div>';
+  staffList.forEach(function(st){
+    html += '<div class="card" style="padding:14px"><div style="display:flex;align-items:center;gap:12px">';
+    html += '<div class="avatar" style="width:44px;height:44px;font-size:17px;background:#7c3aed22;color:#a78bfa">'+st.name[0]+'</div>';
+    html += '<div style="flex:1"><div style="font-weight:700;font-size:14px;color:#f1f5f9">'+st.name+'</div><div style="font-size:11px;color:var(--muted)">'+st.id+'</div></div>';
+    html += '<button class="btn-danger" onclick="removeStaff(\''+st.id+'\')">✕</button>';
+    html += '</div></div>';
+  });
+  return html;
+}
+
+function openAddStudent(){
+  document.getElementById('modalTitle').textContent = '+ Add New Student';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="form-row"><label class="inp-label">Full Name *</label><input class="inp" id="m-name" placeholder="e.g. Rahul Sharma"></div>
+    <div class="form-row"><label class="inp-label">Student ID *</label><input class="inp" id="m-id" placeholder="e.g. STU006"></div>
+    <div class="form-row"><label class="inp-label">Password</label><input class="inp" id="m-pass" placeholder="Default: stu123" value="stu123"></div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <div style="flex:1"><label class="inp-label">Room</label><input class="inp" id="m-room" placeholder="101"></div>
+      <div style="flex:1"><label class="inp-label">Bed</label><input class="inp" id="m-bed" placeholder="A"></div>
+    </div>
+    <button class="btn-primary" style="width:100%;margin-top:16px" onclick="saveNewStudent()">Save Student</button>`;
+  openModal();
+}
+
+function saveNewStudent(){
+  var name = document.getElementById('m-name').value.trim();
+  var id = document.getElementById('m-id').value.trim();
+  var pass = document.getElementById('m-pass').value.trim() || 'stu123';
+  var room = document.getElementById('m-room').value.trim();
+  var bed = document.getElementById('m-bed').value.trim();
+  if(!name||!id){ showToast('❌ Name aur ID required!'); return; }
+  if(DB.users.find(function(u){ return u.id===id; })){ showToast('❌ ID already exists!'); return; }
+  DB.users.push({id:id,pass:pass,role:'student',name:name,room:room,bed:bed});
+  saveDB(); closeModal(); showToast('✅ Student add ho gaya!');
+  switchTab('students');
+}
+
+function removeStudent(id){
+  if(!confirm('Remove this student?')) return;
+  DB.users = DB.users.filter(function(u){ return u.id!==id; });
+  saveDB(); showToast('Student removed'); switchTab('students');
+}
+
+function openAddStaff(){
+  document.getElementById('modalTitle').textContent = '+ Add Staff Member';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="form-row"><label class="inp-label">Full Name *</label><input class="inp" id="m-sname" placeholder="e.g. Rajesh Sir"></div>
+    <div class="form-row"><label class="inp-label">Username *</label><input class="inp" id="m-sid" placeholder="e.g. staff3"></div>
+    <div class="form-row"><label class="inp-label">Password</label><input class="inp" id="m-spass" placeholder="Default: staff123" value="staff123"></div>
+    <button class="btn-primary" style="width:100%;margin-top:16px" onclick="saveNewStaff()">Save Staff</button>`;
+  openModal();
+}
+
+function saveNewStaff(){
+  var name = document.getElementById('m-sname').value.trim();
+  var id = document.getElementById('m-sid').value.trim();
+  var pass = document.getElementById('m-spass').value.trim() || 'staff123';
+  if(!name||!id){ showToast('❌ Name aur ID required!'); return; }
+  if(DB.users.find(function(u){ return u.id===id; })){ showToast('❌ ID already exists!'); return; }
+  DB.users.push({id:id,pass:pass,role:'staff',name:name});
+  saveDB(); closeModal(); showToast('✅ Staff add ho gaya!');
+  switchTab('students');
+}
+
+function removeStaff(id){
+  if(!confirm('Remove this staff member?')) return;
+  DB.users = DB.users.filter(function(u){ return u.id!==id; });
+  saveDB(); showToast('Staff removed'); switchTab('students');
+}
+
+// ============================================================
+// HISTORY (Admin + Staff)
+// ============================================================
+function renderHistory(){
+  var dates = Object.keys(DB.attendance).sort().reverse();
+  var html = '<div class="sec-hdr"><h2>📅 Attendance History</h2></div>';
+  if(!dates.length) return html + '<div class="empty"><div class="ico">📭</div>Abhi koi record nahi</div>';
+
+  dates.forEach(function(date){
+    var s = getStats(date);
+    var p = pct(s.present, s.total);
+    var dateStr = new Date(date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+    html += '<div class="card">';
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">';
+    html += '<div style="font-weight:700;color:#f1f5f9">'+dateStr+'</div>';
+    html += '<span style="background:#10b98122;color:#10b981;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700">'+p+'%</span></div>';
+    html += '<div style="display:flex;gap:8px;margin-bottom:10px">';
+    [{l:'Present',c:s.present,col:'#10b981'},{l:'Absent',c:s.absent,col:'#ef4444'},{l:'Leave',c:s.leave,col:'#f59e0b'}].forEach(function(x){
+      html += '<div style="flex:1;text-align:center;background:'+x.col+'11;border-radius:8px;padding:6px;border:1px solid '+x.col+'33"><div style="color:'+x.col+';font-weight:700">'+x.c+'</div><div style="font-size:10px;color:var(--muted)">'+x.l+'</div></div>';
+    });
+    html += '</div>';
+    // Detail rows
+    var day = DB.attendance[date]||{};
+    students().forEach(function(st){
+      var status = day[st.id];
+      if(!status) return;
+      html += '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--surface2);font-size:13px"><span style="color:#94a3b8">'+st.name+'</span>'+chipHtml(status)+'</div>';
+    });
+    html += '</div>';
+  });
+  return html;
+}
+
+// ============================================================
+// SETTINGS (Admin)
+// ============================================================
+function renderSettings(){
+  var html = '<div class="sec-hdr"><h2>⚙️ Settings</h2></div>';
+  html += '<div class="card"><div class="card-title">Admin Password Change</div>';
+  html += '<div class="form-row"><label class="inp-label">New Password</label><input class="inp" id="newpass" type="password" placeholder="Enter new password"></div>';
+  html += '<button class="btn-primary btn-sm" onclick="changeAdminPass()">Update Password</button></div>';
+  html += '<div class="card" style="border-color:#ef444433"><div class="card-title" style="color:#ef4444">Danger Zone</div>';
+  html += '<div style="font-size:13px;color:var(--muted);margin-bottom:12px">Yeh action sab attendance data delete kar dega.</div>';
+  html += '<button class="btn-danger" onclick="clearAllData()">🗑️ Clear All Attendance Data</button></div>';
+
+  // Export
+  html += '<div class="card"><div class="card-title">Export Data</div>';
+  html += '<button class="btn-primary btn-sm" onclick="exportCSV()">📥 Export CSV</button></div>';
+  return html;
+}
+
+function changeAdminPass(){
+  var p = document.getElementById('newpass').value.trim();
+  if(!p){ showToast('❌ Password khali nahi ho sakta'); return; }
+  var admin = DB.users.find(function(u){ return u.role==='admin'; });
+  if(admin){ admin.pass=p; saveDB(); showToast('✅ Password updated!'); document.getElementById('newpass').value=''; }
+}
+
+function clearAllData(){
+  if(!confirm('Pakka? Sab attendance delete ho jayega!')) return;
+  DB.attendance = {}; saveDB(); showToast('🗑️ Data cleared'); switchTab('settings');
+}
+
+function exportCSV(){
+  var studs = students();
+  var dates = Object.keys(DB.attendance).sort();
+  var rows = [['Student','ID','Room'].concat(dates)];
+  studs.forEach(function(st){
+    var row = [st.name, st.id, st.room];
+    dates.forEach(function(d){ row.push((DB.attendance[d]||{})[st.id]||'-'); });
+    rows.push(row);
+  });
+  var csv = rows.map(function(r){ return r.join(','); }).join('\n');
+  var a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = 'hostel_attendance.csv';
+  a.click();
+  showToast('📥 CSV downloaded!');
+}
+
+// ============================================================
+// MY ATTENDANCE (Student)
+// ============================================================
+function renderMyAttendance(){
+  var sid = currentUser.id;
+  var dates = Object.keys(DB.attendance).sort().reverse();
+  var html = '<div style="margin-bottom:16px"><div style="font-size:20px;font-weight:800;color:#f1f5f9">My Attendance 📋</div><div style="font-size:13px;color:var(--muted);margin-top:2px">'+currentUser.name+' · Room '+currentUser.room+'</div></div>';
+
+  var totalDays = dates.length;
+  var pDays = dates.filter(function(d){ return (DB.attendance[d]||{})[sid]==='Present'; }).length;
+  var aDays = dates.filter(function(d){ return (DB.attendance[d]||{})[sid]==='Absent'; }).length;
+  var lDays = dates.filter(function(d){ return (DB.attendance[d]||{})[sid]==='Leave'; }).length;
+  var p = pct(pDays, totalDays);
+
+  html += '<div class="card">';
+  html += '<div style="text-align:center;padding:10px 0">';
+  html += '<div style="font-size:48px;font-weight:800;font-family:\'JetBrains Mono\',monospace;color:'+barColor(p)+'">'+p+'<span style="font-size:20px">%</span></div>';
+  html += '<div style="font-size:13px;color:var(--muted)">Overall Attendance</div>';
+  html += '</div>';
+  html += '<div class="prog-bar" style="height:8px;margin:8px 0"><div class="prog-fill" style="width:'+p+'%;background:'+barColor(p)+'"></div></div>';
+  if(p<75) html += '<div style="text-align:center;font-size:12px;color:#ef4444;margin-top:6px">⚠️ Attendance 75% se kam hai!</div>';
+  html += '<div style="display:flex;gap:10px;margin-top:14px">';
+  [{l:'Present',c:pDays,col:'#10b981'},{l:'Absent',c:aDays,col:'#ef4444'},{l:'Leave',c:lDays,col:'#f59e0b'},{l:'Total Days',c:totalDays,col:'#3b82f6'}].forEach(function(x){
+    html += '<div style="flex:1;text-align:center;background:'+x.col+'11;border-radius:8px;padding:8px 4px;border:1px solid '+x.col+'33"><div style="font-size:18px;font-weight:800;color:'+x.col+'">'+x.c+'</div><div style="font-size:10px;color:var(--muted)">'+x.l+'</div></div>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="card"><div class="card-title">Daily Record</div>';
+  if(!dates.length){ html += '<div class="empty">Abhi koi record nahi</div>'; }
+  dates.forEach(function(date){
+    var status = (DB.attendance[date]||{})[sid] || null;
+    var dateStr = new Date(date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--surface2)">';
+    html += '<span style="font-size:13px;color:#94a3b8">'+dateStr+'</span>';
+    html += chipHtml(status);
+    html += '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+// ============================================================
+// MY PROGRESS (Student)
+// ============================================================
+function renderMyProgress(){
+  var sid = currentUser.id;
+  var dates = Object.keys(DB.attendance).sort();
+  var html = '<div style="margin-bottom:16px"><div style="font-size:20px;font-weight:800;color:#f1f5f9">My Progress 📈</div></div>';
+
+  // Last 7 days
+  var last7 = dates.slice(-7);
+  html += '<div class="card"><div class="card-title">Last 7 Days</div>';
+  if(!last7.length){ html += '<div class="empty">No data yet</div>'; }
+  last7.forEach(function(d){
+    var status = (DB.attendance[d]||{})[sid]||'—';
+    var col = status==='Present'?'#10b981':status==='Absent'?'#ef4444':status==='Leave'?'#f59e0b':'#64748b';
+    var icon = status==='Present'?'✅':status==='Absent'?'❌':status==='Leave'?'🟡':'⬜';
+    html += '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--surface2)">';
+    html += '<span style="font-size:18px">'+icon+'</span>';
+    html += '<span style="font-size:13px;color:#94a3b8;flex:1">'+new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})+'</span>';
+    html += '<span style="font-size:12px;font-weight:700;color:'+col+'">'+status+'</span>';
+    html += '</div>';
+  });
+  html += '</div>';
+
+  // Monthly summary
+  var months = {};
+  dates.forEach(function(d){
+    var m = d.substring(0,7);
+    if(!months[m]) months[m]={p:0,a:0,l:0,t:0};
+    var status = (DB.attendance[d]||{})[sid];
+    months[m].t++;
+    if(status==='Present') months[m].p++;
+    else if(status==='Absent') months[m].a++;
+    else if(status==='Leave') months[m].l++;
+  });
+  var mkeys = Object.keys(months).sort().reverse();
+  if(mkeys.length){
+    html += '<div class="card"><div class="card-title">Monthly Summary</div>';
+    mkeys.forEach(function(m){
+      var mo = months[m];
+      var mp = pct(mo.p, mo.t);
+      var mname = new Date(m+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+      html += '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span style="color:#f1f5f9;font-weight:600">'+mname+'</span><span style="color:'+barColor(mp)+';font-weight:700">'+mp+'%</span></div>';
+      html += '<div class="prog-bar"><div class="prog-fill" style="width:'+mp+'%;background:'+barColor(mp)+'"></div></div>';
+      html += '<div style="font-size:11px;color:var(--muted);margin-top:4px">P:'+mo.p+' A:'+mo.a+' L:'+mo.l+' / '+mo.t+' days</div></div>';
+    });
+    html += '</div>';
+  }
+  return html;
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function openModal(){ document.getElementById('modalBg').classList.add('open'); }
+function closeModal(e){ if(!e||e.target===document.getElementById('modalBg')) document.getElementById('modalBg').classList.remove('open'); }
+
+// ============================================================
+// START
+// ============================================================
+document.getElementById('loginUser').addEventListener('keydown', function(e){ if(e.key==='Enter') document.getElementById('loginPass').focus(); });
+document.getElementById('loginPass').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+</script>
+</body>
+</html>
